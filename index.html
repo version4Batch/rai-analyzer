@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RAI Compliance Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--blue:#1a56db;--bludk:#1240a8;--blult:#dbeafe;--orange:#f59e0b;--green:#10b981;--red:#ef4444;--purple:#6366f1;--bg:#f1f5fb;--card:#fff;--bdr:#d1daf5;--dash:#a5b4fc;--txt:#0f172a;--mut:#64748b;--rad:14px;--shd:0 4px 28px rgba(26,86,219,.11)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:var(--bg);min-height:100vh;background-image:radial-gradient(ellipse at 15% 10%,rgba(165,180,252,.3) 0,transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(196,181,253,.2) 0,transparent 55%)}
+.topbar{background:var(--bludk);color:#fff;text-align:center;padding:7px 16px;font-size:11px;font-weight:500;letter-spacing:.3px}
+header{background:#fff;border-bottom:1px solid var(--bdr);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99;box-shadow:0 2px 10px rgba(26,86,219,.07)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:44px;height:44px;background:linear-gradient(135deg,#1a56db,#6366f1);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 14px rgba(26,86,219,.3)}
+.logo-txt b{font-size:17px;font-weight:800;color:var(--blue);display:block;letter-spacing:-.3px}
+.logo-txt small{font-size:9px;letter-spacing:2.5px;color:var(--mut);text-transform:uppercase;font-weight:600}
+.hbadge{background:var(--blult);color:var(--blue);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.3px}
+.hero{text-align:center;padding:44px 16px 28px}
+.hero h1{font-size:clamp(24px,4.5vw,42px);font-weight:800;color:var(--txt);letter-spacing:-1.5px;line-height:1.1;margin-bottom:10px}
+.hero h1 i{font-style:normal;color:var(--blue)}
+.hero p{color:var(--mut);font-size:15px;max-width:480px;margin:0 auto;line-height:1.65}
+.pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 16px 28px}
+.pill{background:#fff;border:1px solid var(--bdr);border-radius:40px;padding:5px 13px;font-size:11.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;gap:5px;transition:all .2s;cursor:default}
+.pill:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+.dot{width:7px;height:7px;border-radius:50%}
+.wrap{max-width:740px;margin:0 auto;padding:0 16px 64px}
+.card{background:#fff;border-radius:var(--rad);box-shadow:var(--shd);border:1px solid var(--bdr);overflow:hidden}
+.usec{padding:24px 28px;border-bottom:1px dashed var(--dash)}
+.usec:last-of-type{border-bottom:none}
+.usec.has-files{background:#fafbff}
+.shdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.snum{width:27px;height:27px;background:var(--blue);color:#fff;border-radius:8px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.snum.lit{background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 2px 8px rgba(26,86,219,.35)}
+.stitle{font-size:15px;font-weight:700;color:var(--txt);flex:1}
+.tag-soon{background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.tag-live{background:#dcfce7;color:#15803d;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.dz{border:2px dashed var(--dash);border-radius:11px;padding:22px 16px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:#fafbff}
+.dz:hover,.dz.over{border-color:var(--blue);background:var(--blult);box-shadow:0 0 0 4px rgba(26,86,219,.08)}
+.dz.disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.dz input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.dz-icon{font-size:26px;margin-bottom:6px}
+.dz-txt{font-size:12.5px;color:var(--mut)}.dz-txt b{color:var(--blue)}
+.dz-hint{font-size:10.5px;color:#94a3b8;margin-top:3px;font-family:'JetBrains Mono',monospace}
+.flist{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.fitem{display:flex;align-items:center;gap:8px;background:#f8faff;border:1px solid var(--bdr);border-radius:8px;padding:7px 10px;font-size:12px;animation:popIn .18s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.fname{flex:1;font-weight:500;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.fsize{color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:10.5px}
+.frm{background:none;border:none;cursor:pointer;color:#94a3b8;padding:2px 5px;font-size:13px;border-radius:4px;line-height:1;transition:color .15s}
+.frm:hover{color:var(--red)}
+.subbar{padding:20px 28px;background:#f8faff;border-top:1px solid var(--bdr)}
+.btn-submit{width:100%;padding:15px 20px;background:linear-gradient(135deg,#1a56db 0%,#4f46e5 100%);color:#fff;border:none;border-radius:11px;font-size:16px;font-weight:700;font-family:'Sora',sans-serif;cursor:pointer;letter-spacing:-.2px;transition:all .2s;box-shadow:0 4px 18px rgba(26,86,219,.32);display:flex;align-items:center;justify-content:center;gap:9px}
+.btn-submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 26px rgba(26,86,219,.4)}
+.btn-submit:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.prog-wrap{display:none;margin-top:14px}.prog-wrap.show{display:block}
+.prog-bg{background:#e2e8f0;border-radius:20px;height:6px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,#1a56db,#6366f1);border-radius:20px;width:0%;transition:width .4s ease;box-shadow:0 0 8px rgba(26,86,219,.4)}
+.prog-lbl{font-size:11.5px;color:var(--mut);margin-top:6px;text-align:center;font-family:'JetBrains Mono',monospace}
+.abox{display:none;background:var(--blult);border:1px solid #bfdbfe;border-radius:11px;padding:18px;margin-top:14px;text-align:center}
+.abox.show{display:block;animation:fadeup .25s ease}
+.spin{display:inline-block;width:28px;height:28px;border:3px solid #bfdbfe;border-top-color:var(--blue);border-radius:50%;animation:spin .75s linear infinite;margin-bottom:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.abox-title{font-size:13.5px;color:var(--blue);font-weight:700}
+.abox-step{font-size:11px;color:var(--mut);margin-top:3px;font-family:'JetBrains Mono',monospace;min-height:14px;transition:opacity .3s}
+.ebox{display:none;background:#fff1f2;border:1px solid #fecdd3;border-radius:10px;padding:13px;margin-top:12px;font-size:12.5px;color:#be123c;text-align:center}
+.ebox.show{display:block}
+#results{display:none;margin-top:24px}
+#results.show{display:block;animation:fadeup .38s ease}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.res-hdr{background:linear-gradient(135deg,#1240a8,#312e81);color:#fff;border-radius:var(--rad) var(--rad) 0 0;padding:22px 26px}
+.res-hdr h2{font-size:18px;font-weight:800;margin-bottom:3px}
+.res-hdr p{font-size:11px;opacity:.7;font-family:'JetBrains Mono',monospace}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:1px;background:var(--bdr)}
+.sbox{background:#fff;padding:16px 10px;text-align:center}
+.sbox .sv{font-size:26px;font-weight:800;line-height:1}
+.sbox .sl{font-size:9px;color:var(--mut);margin-top:3px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.sbox.pass .sv{color:var(--green)}.sbox.warn .sv{color:var(--orange)}.sbox.fail .sv{color:var(--red)}
+.verdict{padding:14px 24px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px}
+.verdict.pass{background:#f0fdf4;color:#15803d;border-bottom:1px solid #bbf7d0}
+.verdict.warn{background:#fff7ed;color:#c2410c;border-bottom:1px solid #fed7aa}
+.verdict.fail{background:#fff1f2;color:#be123c;border-bottom:1px solid #fecdd3}
+.res-body{background:#fff;border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--rad) var(--rad);padding:22px 26px}
+.rsec{margin-bottom:22px}
+.rsec h3{font-size:12.5px;font-weight:700;color:var(--txt);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.rsec h3::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.find{display:flex;gap:10px;padding:11px 13px;border-radius:9px;margin-bottom:6px;border:1px solid transparent;font-size:12.5px;line-height:1.55;transition:transform .15s}
+.find:hover{transform:translateX(3px)}
+.find.critical{background:#fff1f2;border-color:#fecdd3}.find.high{background:#fff7ed;border-color:#fed7aa}
+.find.medium{background:#fefce8;border-color:#fef08a}.find.low,.find.pass{background:#f0fdf4;border-color:#bbf7d0}
+.find-ico{font-size:14px;flex-shrink:0;margin-top:1px}
+.find-body strong{font-weight:700;color:var(--txt);display:block;margin-bottom:1px}
+.find-body span{color:var(--mut)}
+.ftag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;margin-top:4px;text-transform:uppercase;letter-spacing:.4px;font-family:'JetBrains Mono',monospace}
+.tc{background:#fecdd3;color:#be123c}.th{background:#fed7aa;color:#c2410c}.tm{background:#fef08a;color:#a16207}.tl,.tp{background:#bbf7d0;color:#15803d}
+.recul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.recul li{display:flex;gap:8px;font-size:12.5px;color:var(--txt);padding:9px 13px;background:#f8faff;border-radius:8px;border-left:3px solid var(--blue)}
+.recul li::before{content:'→';color:var(--blue);font-weight:700;flex-shrink:0}
+.arow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-dl{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+.btn-dl:hover{background:var(--bludk);transform:translateY(-1px)}
+.btn-rst{background:none;color:var(--mut);border:1px solid var(--bdr);border-radius:8px;padding:9px 18px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+.btn-rst:hover{border-color:var(--blue);color:var(--blue)}
+footer{text-align:center;padding:24px 16px 40px;font-size:11.5px;color:var(--mut)}
+footer a{color:var(--blue);text-decoration:none}
+@media(max-width:600px){header{padding:12px 16px}.usec{padding:18px 16px}.res-body,.res-hdr{padding:16px 18px}.scores{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="topbar">🛡️ Microsoft Responsible AI Compliance Analyzer &nbsp;·&nbsp; Azure-Hosted &nbsp;·&nbsp; Powered by Azure OpenAI</div>
+<header>
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    <div class="logo-txt"><b>RAI Compliance Analyzer</b><small>Responsible AI · Trust Framework</small></div>
+  </div>
+  <div class="hbadge">v1.0 · Azure</div>
+</header>
+<div class="hero">
+  <h1><i>Built for AI.</i> Designed for Trust.</h1>
+  <p>Upload your design documents and get an instant RAI compliance analysis aligned with Microsoft's 6 Responsible AI principles.</p>
+</div>
+<div class="pills">
+  <div class="pill"><span class="dot" style="background:#3b82f6"></span>Fairness</div>
+  <div class="pill"><span class="dot" style="background:#10b981"></span>Reliability &amp; Safety</div>
+  <div class="pill"><span class="dot" style="background:#8b5cf6"></span>Privacy &amp; Security</div>
+  <div class="pill"><span class="dot" style="background:#f59e0b"></span>Inclusiveness</div>
+  <div class="pill"><span class="dot" style="background:#06b6d4"></span>Transparency</div>
+  <div class="pill"><span class="dot" style="background:#ef4444"></span>Accountability</div>
+</div>
+<div class="wrap">
+  <div class="card">
+    <div class="usec" id="sec1">
+      <div class="shdr"><div class="snum lit">1</div><span class="stitle">Upload Design Documents</span><span class="tag-live">✓ Live</span></div>
+      <div class="dz" id="dz1" ondragover="dov(event,'dz1')" ondragleave="dlv('dz1')" ondrop="pdrop(event,'design')">
+        <input type="file" id="fi1" multiple accept=".pdf,.docx,.doc,.txt,.md" onchange="psel(event,'design')"/>
+        <div class="dz-icon">📄</div>
+        <div class="dz-txt"><b>Click to browse</b> or drag &amp; drop files here</div>
+        <div class="dz-hint">PDF · DOCX · TXT · MD &nbsp;·&nbsp; Max 20 MB each</div>
+      </div>
+      <div class="flist" id="fl-design"></div>
+    </div>
+    <div class="usec">
+      <div class="shdr"><div class="snum">2</div><span class="stitle">Upload Copilot Agent</span><span class="tag-soon">Coming Soon</span></div>
+      <div class="dz disabled"><input type="file" disabled/><div class="dz-icon">🤖</div><div class="dz-txt">Copilot Agent manifest (.json / .zip)</div><div class="dz-hint">Teams &amp; Copilot Studio agent packages</div></div>
+    </div>
+    <div class="usec">
+      <div class="shdr"><div class="snum">3</div><span class="stitle">Upload D365 Solution Package</span><span class="tag-soon">Coming Soon</span></div>
+      <div class="dz disabled"><input type="file" disabled/><div class="dz-icon">📦</div><div class="dz-txt">D365 solution ZIP package</div><div class="dz-hint">Power Platform · Finance &amp; Operations metadata</div></div>
+    </div>
+    <div class="subbar">
+      <button class="btn-submit" id="bsub" onclick="goAnalyze()" disabled><span>🔍</span> Submit for Analysis</button>
+      <div class="prog-wrap" id="pw"><div class="prog-bg"><div class="prog-bar" id="pb"></div></div><div class="prog-lbl" id="pl">Uploading...</div></div>
+      <div class="abox" id="ab"><div class="spin"></div><div class="abox-title">🤖 Analyzing Responsible AI Compliance...</div><div class="abox-step" id="astep">Initializing...</div></div>
+      <div class="ebox" id="eb"></div>
+    </div>
+  </div>
+  <div id="results">
+    <div class="res-hdr"><h2 id="rtitle">RAI Compliance Report</h2><p id="rdate"></p></div>
+    <div class="scores" id="scores"></div>
+    <div class="verdict" id="vbox"></div>
+    <div class="res-body">
+      <div class="rsec"><h3>📋 Principle Findings</h3><div id="finds"></div></div>
+      <div class="rsec"><h3>✅ Recommendations</h3><ul class="recul" id="recs"></ul></div>
+      <div class="arow">
+        <button class="btn-dl" onclick="dlRep()">⬇ Download Report (JSON)</button>
+        <button class="btn-rst" onclick="resetApp()">↩ New Analysis</button>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>
+  Powered by <a href="https://azure.microsoft.com/products/ai-services/openai-service" target="_blank">Azure OpenAI</a> &amp;
+  <a href="https://learn.microsoft.com/azure/architecture/guide/responsible-innovation/" target="_blank">Microsoft Responsible AI</a>
+  &nbsp;·&nbsp; Deploy on <a href="https://portal.azure.com" target="_blank">Azure Static Web Apps</a>
+</footer>
+<script>
+var UP={design:[]},REP=null;
+var STEPS=['Extracting document content...','Parsing structure...','Evaluating Fairness...','Checking Transparency...','Assessing Privacy & Security...','Reviewing Reliability & Safety...','Analyzing Accountability...','Scoring Inclusiveness...','Generating report...','Finalizing recommendations...'];
+var si=0,stim;
+function dov(e,id){e.preventDefault();document.getElementById(id).classList.add('over')}
+function dlv(id){document.getElementById(id).classList.remove('over')}
+function pdrop(e,t){e.preventDefault();dlv('dz1');addF(t,Array.from(e.dataTransfer.files))}
+function psel(e,t){addF(t,Array.from(e.target.files))}
+function addF(t,files){files.forEach(function(f){if(!UP[t].find(function(x){return x.name===f.name}))UP[t].push(f)});renderF(t);chkBtn()}
+function rmF(t,n){UP[t]=UP[t].filter(function(f){return f.name!==n});renderF(t);chkBtn()}
+function renderF(t){
+  var c=document.getElementById('fl-'+t);c.innerHTML='';
+  document.getElementById('sec1').classList.toggle('has-files',UP[t].length>0);
+  UP[t].forEach(function(f){
+    var kb=f.size<1048576?(f.size/1024).toFixed(0)+' KB':(f.size/1048576).toFixed(1)+' MB';
+    var ic=f.name.endsWith('.pdf')?'📕':f.name.match(/\.docx?$/i)?'📘':'📝';
+    var d=document.createElement('div');d.className='fitem';
+    d.innerHTML='<span>'+ic+'</span><span class="fname">'+esc(f.name)+'</span><span class="fsize">'+kb+'</span><button class="frm" data-t="'+t+'" data-n="'+esc(f.name)+'">✕</button>';
+    c.appendChild(d);
+  });
+  c.querySelectorAll('.frm').forEach(function(b){b.addEventListener('click',function(){rmF(b.dataset.t,b.dataset.n)})});
+}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function chkBtn(){document.getElementById('bsub').disabled=UP.design.length===0}
+function animP(from,to,ms){
+  var bar=document.getElementById('pb');
+  return new Promise(function(res){var n=20,dt=ms/n,inc=(to-from)/n,cur=from,c=0;var ti=setInterval(function(){bar.style.width=(cur+=inc)+'%';if(++c>=n){clearInterval(ti);res()}},dt)});
+}
+async function goAnalyze(){
+  if(!UP.design.length)return;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('eb').classList.remove('show');
+  document.getElementById('bsub').disabled=true;
+  document.getElementById('pw').classList.add('show');
+  document.getElementById('ab').classList.remove('show');
+  await animP(0,60,800);
+  document.getElementById('pl').textContent='Uploading to Azure...';
+  await animP(60,90,600);
+  document.getElementById('pl').textContent='Running AI analysis...';
+  document.getElementById('pw').classList.remove('show');
+  document.getElementById('ab').classList.add('show');
+  si=0;stim=setInterval(function(){var el=document.getElementById('astep');el.style.opacity='0';setTimeout(function(){el.textContent=STEPS[++si%STEPS.length];el.style.opacity='1'},150)},1800);
+  try{
+    var fd=new FormData();UP.design.forEach(function(f){fd.append('files',f)});
+    var r=await fetch('/api/analyze',{method:'POST',body:fd});
+    if(!r.ok){var e=await r.json().catch(function(){return{}});throw new Error(e.error||'Server error '+r.status)}
+    var data=await r.json();
+    clearInterval(stim);document.getElementById('ab').classList.remove('show');showRes(data);
+  }catch(e){
+    clearInterval(stim);document.getElementById('ab').classList.remove('show');
+    var eb=document.getElementById('eb');eb.textContent='⚠️ '+e.message;eb.classList.add('show');
+    document.getElementById('bsub').disabled=false;
+  }
+}
+function showRes(data){
+  REP=data;
+  document.getElementById('rtitle').textContent=data.documentTitle?'RAI Report: '+data.documentTitle:'RAI Compliance Report';
+  document.getElementById('rdate').textContent='Generated: '+new Date().toLocaleString()+' · Azure OpenAI';
+  var strip=document.getElementById('scores');strip.innerHTML='';
+  var sc=data.scores||{};
+  [{k:'overall',l:'Overall',s:'%'},{k:'fairness',l:'Fairness'},{k:'transparency',l:'Transparency'},{k:'privacy',l:'Privacy'},{k:'reliability',l:'Reliability'},{k:'accountability',l:'Accountability'}].forEach(function(x){
+    var v=sc[x.k]!=null?sc[x.k]:'–';var cls=typeof v==='number'?(v>=80?'pass':v>=60?'warn':'fail'):'';
+    var b=document.createElement('div');b.className='sbox '+cls;
+    b.innerHTML='<div class="sv">'+v+(x.s&&typeof v==='number'?x.s:'')+'</div><div class="sl">'+x.l+'</div>';
+    strip.appendChild(b);
+  });
+  var overall=data.overall||'warn';var vbox=document.getElementById('vbox');vbox.className='verdict '+overall;
+  var msgs={pass:'✅ Document meets Microsoft Responsible AI standards.',warn:'⚠️ Partially compliant — remediation recommended.',fail:'❌ Non-compliant — remediation required before deployment.'};
+  vbox.textContent=msgs[overall]||msgs.warn;
+  var fl=document.getElementById('finds');fl.innerHTML='';
+  var ics={critical:'🔴',high:'🟠',medium:'🟡',low:'🟢',pass:'🟢',info:'ℹ️'};
+  (data.findings||[]).forEach(function(f){
+    var s=(f.severity||'medium').toLowerCase();var d=document.createElement('div');d.className='find '+s;
+    d.innerHTML='<div class="find-ico">'+(ics[s]||'⚪')+'</div><div class="find-body"><strong>'+esc(f.title||'Finding')+'</strong><span>'+esc(f.description||'')+'</span><br/><span class="ftag t'+s[0]+'">'+esc(f.principle||s)+'</span></div>';
+    fl.appendChild(d);
+  });
+  if(!(data.findings||[]).length)fl.innerHTML='<div class="find pass"><div class="find-ico">🟢</div><div class="find-body"><strong>No critical findings</strong><span>Document meets baseline RAI standards.</span></div></div>';
+  var rl=document.getElementById('recs');rl.innerHTML='';
+  (data.recommendations||[]).forEach(function(r){var li=document.createElement('li');li.textContent=r;rl.appendChild(li)});
+  var el=document.getElementById('results');el.classList.add('show');
+  setTimeout(function(){el.scrollIntoView({behavior:'smooth',block:'start'})},80);
+}
+function dlRep(){if(!REP)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(REP,null,2)],{type:'application/json'}));a.download='RAI_Report_'+new Date().toISOString().slice(0,10)+'.json';a.click()}
+function resetApp(){UP.design=[];renderF('design');document.getElementById('fi1').value='';['results','eb','pw','ab'].forEach(function(id){document.getElementById(id).classList.remove('show')});document.getElementById('pb').style.width='0%';document.getElementById('bsub').disabled=true;window.scrollTo({top:0,behavior:'smooth'})}
+</script>
+</body>
+</html>

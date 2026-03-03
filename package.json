@@ -1,0 +1,15 @@
+{
+  "name": "rai-analyzer-api",
+  "version": "1.0.0",
+  "description": "RAI Compliance Analyzer - Azure Functions backend",
+  "scripts": {
+    "start": "func start"
+  },
+  "dependencies": {
+    "@azure/openai": "^1.0.0",
+    "busboy": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
